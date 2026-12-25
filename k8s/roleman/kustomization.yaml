@@ -11,4 +11,4 @@ resources:
 images:
   - name: roleman
     newName: localhost:30500/roleman
-    newTag: 0.1.0
+    newTag: 0.0.1

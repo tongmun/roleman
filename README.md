@@ -1,6 +1,6 @@
 # RoleMan · 롤맨
 
-![버전 v0.1.0](https://img.shields.io/badge/version-v0.1.0-444444) [![통문 설치판 v0.0.1](https://img.shields.io/badge/tongctl-v0.0.1-222222)](https://github.com/tongmun/tongctl/releases/tag/v0.0.1)
+![버전 v0.0.1](https://img.shields.io/badge/version-v0.0.1-444444) [![통문 설치판 v0.0.1](https://img.shields.io/badge/tongctl-v0.0.1-222222)](https://github.com/tongmun/tongctl/releases/tag/v0.0.1)
 
 **이 주체가 지금 이 자원에 이 행위를 수행할 수 있는가?**
 
@@ -120,3 +120,12 @@ RoleMan은 MsgMan에서 auditman이 보고한 audit.incident 중 전역 또는 r
 ```
 
 작업 자원의 담당 서비스는 trman이다. 이름과 임무는 영문 소문자로 시작하고 숫자·하이픈을 허용하는 50자 이내 이름이다. 마지막 칸은 TRMan이 실제 승인판의 생성 범위로 계산한 SHA-256 소문자 64자리다. 최신 승인 세대, 활성 토문, 임무와 범위가 일치하는 직접 권한을 모두 확인한다. 세션 위임은 사용할 수 없다. 60초 제한은 메시지 권한에만 적용한다. 요청자 확인, 요청 중복 처리와 실제 생성은 TRMan이 맡는다. Kubernetes의 기존 워크로드 복구와 스케줄링에는 개입하지 않는다.
+
+## TRMan 웹 등록 확인
+
+CertMan용 선택 연동이다. 미설정 시 관측을 시작하지 않는다. 설정 시 두 값이 모두 필요하다.
+
+- `ROLEMAN_WEB_DATABASE_URL`은 TRMan과 같은 데이터베이스에서 최소 권한 역할 `trman_web_roleman`으로 접속한다. 운영에서는 TLS 서버 검증과 별도 비밀번호 파일을 사용한다.
+- `ROLEMAN_WEB_CONTRACT_DIR`은 검토한 불변 파일 세 개의 절대 경로다. `release.json`은 name, version, digest, port를 담는다. `openapi.yaml`과 용골이 생성한 `authz.json`은 원본 바이트로 SHA-256을 구한다.
+
+기동 직후와 이후 20초마다 유효한 `trman.web_desired`의 세대·토큰·버전·이미지·경로·서비스·포트·명세 지문을 대조한다. 기존 관리자 한 명이 ReadPage·CommandSet·ReadStatus 세 작업을 모두 허용받았을 때만 `trman.web_receipts`에 관측을 확인한다. 관측은 권한을 만들지 않는다. 동적 경로를 인가할 때도 유효 등록을 다시 확인한다. 만료나 장애가 발생하면 인가를 보류한다. 이 설정은 기존 정적 서비스의 권한을 변경하지 않는다.

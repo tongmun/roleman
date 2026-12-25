@@ -3,7 +3,7 @@ kind: Project
 metadata:
   logo: logo.png
   name: "roleman"
-  version: "0.1.0"
+  version: "0.0.1"
   description: 주체가 지금 이 자원에 이 행위를 수행할 수 있는지 판단한다.
 roles: []
 backend:

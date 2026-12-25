@@ -1,5 +1,5 @@
 opencliVersion: 1.0.0-alpha.16
-info: {title: "roleman", version: "0.1.0", binary: "roleman", summary: "사람과 프론티어와 토문의 인가 여부를 판정한다."}
+info: {title: "roleman", version: "0.0.1", binary: "roleman", summary: "사람과 프론티어와 토문의 인가 여부를 판정한다."}
 commands:
   "roleman serve":
     kind: action

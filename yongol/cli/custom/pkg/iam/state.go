@@ -16,7 +16,10 @@ import (
 	"unicode"
 )
 
-type server struct{ db *sql.DB }
+type server struct {
+	db           *sql.DB
+	registration *webRegistration
+}
 type subject struct {
 	ID     string   `json:"id"`
 	Kind   string   `json:"kind"`

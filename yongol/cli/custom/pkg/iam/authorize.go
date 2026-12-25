@@ -131,6 +131,9 @@ func (s *server) authorize(w http.ResponseWriter, r *http.Request) {
 	}
 	now := time.Now().UTC()
 	f, grantor := req.observations(x, now)
+	if s.registration != nil && req.Resource == "route/"+s.registration.name {
+		f.ConditionsOK = f.ConditionsOK && s.registration.active(ctx)
+	}
 	if caller == "trman" {
 		ok, err := req.taskScope(ctx, tx)
 		if err != nil {

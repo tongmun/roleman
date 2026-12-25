@@ -17,6 +17,12 @@ spec:
           podSelector:
             matchLabels:
               app.kubernetes.io/name: tongmun
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: tongmun
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: tongmun-https
       ports:
         - {protocol: TCP, port: 8080}
     # 중계, 자원, 메시지 권한 확정은 mTLS와 담당 범위를 각각 확인한다.
@@ -27,6 +33,12 @@ spec:
           podSelector:
             matchLabels:
               app.kubernetes.io/name: tongmun
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: tongmun
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: tongmun-https
         - namespaceSelector:
             matchLabels:
               kubernetes.io/metadata.name: pushman

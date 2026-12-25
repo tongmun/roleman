@@ -71,8 +71,13 @@ func Open(c tm.Context, _ tm.Backing) error {
 		db.Close()
 		return errors.New("DB 또는 최초 관리자 설정 오류")
 	}
+	if s.registration, e = loadRegistration(); e != nil {
+		db.Close()
+		return errors.New("웹 등록 설정 오류")
+	}
 	listener, e := net.Listen("tcp", ":8443")
 	if e != nil {
+		s.registration.close()
 		db.Close()
 		return e
 	}
@@ -84,6 +89,9 @@ func Open(c tm.Context, _ tm.Backing) error {
 	subctx, stop := context.WithCancel(context.Background())
 	current.Store(&runtime{s, h, stop})
 	go s.subscribe(subctx)
+	if s.registration != nil {
+		go s.watchRegistration(subctx)
+	}
 	go func() {
 		if err := h.ServeTLS(listener, "", ""); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			syscall.Kill(os.Getpid(), syscall.SIGTERM)
@@ -99,7 +107,7 @@ func Close(_ tm.Context, _ tm.Backing) error {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	rt.stop()
-	return errors.Join(rt.http.Shutdown(ctx), rt.srv.db.Close())
+	return errors.Join(rt.http.Shutdown(ctx), rt.srv.db.Close(), rt.srv.registration.close())
 }
 func problem(e error) error {
 	switch {
