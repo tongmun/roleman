@@ -13,6 +13,7 @@ import (
 	"net"
 	"net/http"
 	"os"
+	"strconv"
 	"strings"
 	"sync/atomic"
 	"syscall"
@@ -23,6 +24,22 @@ import (
 	tm "github.com/tangine/tangine/go/pkg/tangine"
 	service "github.com/tangine/tangstd/go/pkg/errors"
 )
+
+// 통문은 외부 입력의 로컬 표시를 버리고 루프백 전용 리스너에서만 이 헤더를 채운다.
+func sameWebOrigin(r *http.Request) bool {
+	origins := r.Header.Values("Origin")
+	if len(origins) != 1 {
+		return false
+	}
+	local := r.Header.Values("X-Tongmun-Local-Origin")
+	if len(local) == 0 {
+		return strings.EqualFold(origins[0], "https://"+r.Host)
+	}
+	port, ok := strings.CutPrefix(r.Host, "localhost:")
+	n, err := strconv.ParseUint(port, 10, 16)
+	return ok && err == nil && n >= 1024 && port == strconv.FormatUint(n, 10) &&
+		len(local) == 1 && local[0] == "http://"+r.Host && origins[0] == local[0]
+}
 
 type runtime struct {
 	srv  *server
@@ -135,11 +152,8 @@ func Admit(c tm.Context, b tm.Backing) error {
 	if e != nil || len(emails) != 1 || emails[0] != actor || !human(actor) {
 		return service.New(401, "unauthorized", "통문 신원을 확인하세요")
 	}
-	if r.Method != http.MethodGet {
-		o := r.Header.Values("Origin")
-		if len(o) != 1 || !strings.EqualFold(o[0], "https://"+r.Host) {
-			return problem(forbidden)
-		}
+	if r.Method != http.MethodGet && !sameWebOrigin(r) {
+		return problem(forbidden)
 	}
 	rt := current.Load()
 	if rt == nil {
