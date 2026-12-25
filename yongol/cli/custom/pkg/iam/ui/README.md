@@ -24,7 +24,7 @@ npm --prefix "$UI" test
 go build -C artifacts/backend -o roleman ./cmd/roleman
 ```
 
-브라우저 시험에는 Playwright의 Chromium이 필요하다. 이미 설치된 Chromium 실행 파일을 사용하려면 `CHROMIUM`에 그 경로를 지정한다. 시험은 격리된 모의 응답과 합성 자료만 사용한다.
+브라우저 시험에는 Playwright의 Chromium이 필요하다. 이미 설치된 Chromium 실행 파일을 사용하려면 `CHROMIUM`에 그 경로를 지정한다. 시험은 서버와 같은 통문 Go SDK의 `ui.Render`로 소나무 홈 링크와 공통 CSS를 넣고, 격리된 모의 응답과 합성 자료로 320·390·1280·1440px 화면을 검사한다.
 
 화면 또는 `services/decision/Authorize.md`를 변경하면 위 순서로 다시 빌드한다. 별도 산출 경로를 사용한다면 `npm --prefix "$UI" run build -- /절대경로/산출폴더`로 같은 폴더를 지정한다.
 

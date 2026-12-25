@@ -1,9 +1,24 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
-import { readFileSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { createHash } from 'node:crypto'
-const html = readFileSync('../ui.html', 'utf8')
+// The browser must receive the same shared header and CSS as the Go server.
+const render = resolve('node_modules/.cache/ui/render.go')
+mkdirSync(resolve(render, '..'), { recursive: true })
+writeFileSync(render, `package main
+import ("io"; "os"; "github.com/tongmun/tongmun/go/pkg/ui")
+func main() {
+  page, err := io.ReadAll(os.Stdin)
+  if err != nil { panic(err) }
+  io.WriteString(os.Stdout, ui.Render(string(page)))
+}
+`)
+const html = execFileSync('go', ['run', render], {
+  cwd: '../../..', input: readFileSync('../ui.html'), encoding: 'utf8', maxBuffer: 8 << 20,
+})
 function digest(tag) {
   return (
     "'sha256-" +
@@ -18,7 +33,7 @@ const csp =
   digest('script') +
   '; style-src ' +
   digest('style') +
-  "; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"
+  "; img-src data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"
 const snapshot = {
   version: 2,
   subjects: [
@@ -41,7 +56,7 @@ const snapshot = {
     trace: ['위임 기간 확인', '<b>근거 문자열</b>'],
   })),
 }
-for (const width of [390, 1440])
+for (const width of [320, 390, 1280, 1440])
   test('권한 관리 ' + width + 'px', async (t) => {
     const browser = await chromium.launch({ executablePath: process.env.CHROMIUM })
     t.after(() => browser.close())
@@ -58,6 +73,8 @@ for (const width of [390, 1440])
       calls = 0
     await page.route('**/*', async (route) => {
       const req = route.request()
+      if (req.url() === url + '/' && req.method() === 'GET')
+        return route.fulfill({ contentType: 'text/html', body: '<main>Home</main>' })
       if (req.url() === url + '/roleman/')
         return route.fulfill({
           contentType: 'text/html; charset=utf-8',
@@ -96,6 +113,9 @@ for (const width of [390, 1440])
         await page.screenshot({ path: process.env.SHOTS + '/' + label + width + '.png', fullPage: true })
     }
     await page.goto(url + '/roleman/')
+    assert.equal(await page.getByRole('link', { name: '통문 홈' }).getAttribute('href'), '/')
+    await page.getByText('person@example.org').waitFor()
+    await check('main')
     await page.getByText('person@example.org').click()
     await check('account')
     await click('닫기')
@@ -160,5 +180,7 @@ for (const width of [390, 1440])
     await page.reload()
     await page.getByRole('alert').waitFor()
     assert.equal(await page.getByText('person@example.org').count(), 0)
+    await page.getByRole('link', { name: '통문 홈' }).click()
+    await page.waitForURL(url + '/')
     assert.deepEqual(errors, [])
   })
