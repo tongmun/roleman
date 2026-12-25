@@ -17,6 +17,46 @@ func TestLocalRegistryView(t *testing.T) {
 		return x
 	}
 	x := initial(true, admin)
+	for _, page := range localPages {
+		r := request{RequestID: "test", Actor: localAdmin, Session: "remote", Resource: page.Resource, Action: page.Action}
+		if r.valid() {
+			t.Fatal("정책 별칭을 요청 행위로 승인", page)
+		}
+		next := x
+		next.Subjects = []subject{admin, {ID: "frontier/test", Kind: "frontier", Active: true}}
+		next.Delegations = []delegation{{ID: "test", Active: true, Grantor: localAdmin, Grantee: "frontier/test", Resource: page.Resource, Action: page.Action, Session: "test", Paths: []string{}, ExpiresAt: "2099-01-01T00:00:00Z"}}
+		if !next.valid() || x.maintainsScope(localAdmin, next) {
+			t.Fatal("정책 별칭 위임 검사", page)
+		}
+	}
+	for _, id := range []string{"route/mdman", "route/pushman", "route/logman", "route/certman"} {
+		if x.target(id).ID != "" {
+			t.Fatal("선택 앱 초기 등록", id)
+		}
+	}
+	for name, op := range map[string]string{"gateman": "ReadPage", "msgman": "StatusPage", "auditman": "AuditPage"} {
+		res := "route/" + name
+		r := request{Actor: localAdmin, Resource: res, Action: op, Session: "local/browser"}
+		if !r.localRegistryView(x) || x.direct(admin, res, op) {
+			t.Fatal("로컬 조회 범위", name)
+		}
+		for _, before := range []state{initial(false, admin), initial(true, other), initial(true, admin, other)} {
+			if before.target(res).ID != "" {
+				t.Fatal("일반 설치에 현황판 등록", name)
+			}
+		}
+		r.Grantor = localAdmin
+		if r.localRegistryView(x) {
+			t.Fatal("위임 조회", name)
+		}
+		r.Grantor = ""
+		r.Actor = other.ID
+		extra := x
+		extra.Subjects = []subject{admin, other}
+		if r.localRegistryView(extra) {
+			t.Fatal("다른 관리자에게 권한 확장", name)
+		}
+	}
 	if x.direct(admin, "route/trman", "local/ReadStatus") {
 		t.Fatal("bootstrap created local/ReadStatus")
 	}

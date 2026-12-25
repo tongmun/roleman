@@ -80,4 +80,4 @@ MsgMan 원장에 roleman 구독 범위 audit.incident와 auditman 발행 범위�
 
 최초 설치에서 TRMan 카탈로그 조회까지 승인하려면 roleman-access ConfigMap의 bootstrap-trman에 문자열 `"true"`를 넣는다. 비워두면 부여하지 않는다. 기존 정책판이 있는 경우 설정을 변경해도 이미 회수한 권한이 복원되지 않는다.
 
-이 설정을 켜고 최초 관리자를 `local@localhost.invalid` 한 명으로 지정하면 통문의 로컬 웹 세션에 한해 TRMan 설치 현황판 조회도 허용한다. `route/trman`의 `Catalog`와 `local/RegistryPage` 정책이 함께 필요하다. 고급 모드나 위임 세션에는 적용되지 않으며 설치·변경 권한은 주지 않는다.
+이 설정을 켜고 최초 관리자를 `local@localhost.invalid` 한 명으로 지정하면 통문의 로컬 웹 세션에 한해 TRMan·GateMan·MsgMan·AuditMan [현황판 조회](../README.md)도 허용한다. TRMan 설치 현황판에는 `route/trman`의 `Catalog`와 `local/RegistryPage` 정책이 함께 필요하다. 고급 모드나 위임 세션에는 적용되지 않으며 명령·설치·변경 권한은 주지 않는다.

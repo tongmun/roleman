@@ -242,7 +242,7 @@ func (x state) maintainsScope(actor string, next state) bool {
 		if !d.Active || reflect.DeepEqual(prior[d.ID], d) {
 			continue
 		}
-		if d.Grantor != actor || !x.direct(old, d.Resource, d.Action) || !next.direct(now, d.Resource, d.Action) || !next.target(d.Resource).Active {
+		if localPageAlias(d.Resource, d.Action) || d.Grantor != actor || !x.direct(old, d.Resource, d.Action) || !next.direct(now, d.Resource, d.Action) || !next.target(d.Resource).Active {
 			return false
 		}
 	}

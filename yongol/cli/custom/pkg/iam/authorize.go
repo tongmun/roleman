@@ -22,6 +22,9 @@ type request struct {
 }
 
 func (r request) valid() bool {
+	if localPageAlias(r.Resource, r.Action) {
+		return false
+	}
 	if r.Grantor != "" && !human(r.Grantor) {
 		return false
 	}

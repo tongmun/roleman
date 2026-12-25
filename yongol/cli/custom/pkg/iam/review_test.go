@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"net/http/httptest"
 	"os"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -40,10 +41,10 @@ func TestLocalRegistryBootstrapDB(t *testing.T) {
 	defer db.ExecContext(ctx, "DROP SCHEMA "+schema+" CASCADE")
 	s := &server{db: db}
 	start := func() { linkCheck(t, s.initDB(ctx, []string{localAdmin})) }
-	check := func(session, action string, want bool) {
+	check := func(route, session, action string, want bool) {
 		t.Helper()
 		ok := true
-		body, err := json.Marshal(request{RequestID: "test", Actor: localAdmin, Session: session, Resource: "route/trman", Action: action, ConditionsOK: &ok})
+		body, err := json.Marshal(request{RequestID: "test", Actor: localAdmin, Session: session, Resource: route, Action: action, ConditionsOK: &ok})
 		linkCheck(t, err)
 		r := httptest.NewRequest("POST", "/v1/authorize", bytes.NewReader(body))
 		r.Header.Set("Content-Type", "application/json")
@@ -52,27 +53,57 @@ func TestLocalRegistryBootstrapDB(t *testing.T) {
 		s.authorize(w, r)
 		var result struct{ Decision string }
 		if w.Code != 200 || json.Unmarshal(w.Body.Bytes(), &result) != nil || result.Decision == "" || (result.Decision == "allow") != want {
-			t.Fatalf("%q %q: %v %s", session, action, w.Code, result.Decision)
+			t.Fatalf("%q %q %q: %v %s", route, session, action, w.Code, result.Decision)
 		}
 	}
 	start()
-	check("local/test", "RegistryPage", true)
-	check("local/test", "ReadStatus", false)
-	check("local/test", "Change", false)
-	check("remote", "RegistryPage", false)
-	check("remote", "ReadStatus", false)
+	pages := map[string]string{"route/trman": "RegistryPage", "route/gateman": "ReadPage", "route/msgman": "StatusPage", "route/auditman": "AuditPage"}
+	for route, page := range pages {
+		check(route, "local/test", page, true)
+		check(route, "remote", page, false)
+		check(route, "local/test", "ReadStatus", false)
+		check(route, "local/test", "Change", false)
+	}
+	check("route/trman", "remote", "ReadStatus", false)
 	x, err := s.load(ctx)
 	linkCheck(t, err)
 	for i, p := range x.Policies {
-		if p.Action == "local/RegistryPage" {
+		if p.Action == "local/"+pages[p.Resource] {
 			x.Policies[i].Enabled = false
 		}
 	}
 	_, err = s.update(ctx, localAdmin, x)
 	linkCheck(t, err)
 	start()
-	check("local/test", "RegistryPage", false)
-	check("local/test", "ReadStatus", false)
+	for route, page := range pages {
+		check(route, "local/test", page, false)
+	}
+	x, err = s.load(ctx)
+	linkCheck(t, err)
+	for i, p := range x.Policies {
+		if p.Action != "local/"+pages[p.Resource] {
+			continue
+		}
+		x.Policies[i].Enabled = true
+		if _, err = s.update(ctx, localAdmin, x); err != forbidden {
+			t.Fatalf("자가 복원 거절 실패 %s: %v", p.Resource, err)
+		}
+		x.Policies[i].Enabled = false
+	}
+	// 세 현황판이 등록된 적 없는 이전 정책판도 재기동만으로 확장하지 않는다.
+	legacy := func(id string) bool { return id != "route/trman" && pages[id] != "" }
+	x.Policies = slices.DeleteFunc(x.Policies, func(p policy) bool { return legacy(p.Resource) })
+	x.Resources = slices.DeleteFunc(x.Resources, func(r resource) bool { return legacy(r.ID) })
+	_, err = s.update(ctx, localAdmin, x)
+	linkCheck(t, err)
+	start()
+	x, err = s.load(ctx)
+	linkCheck(t, err)
+	for id := range pages {
+		if legacy(id) && x.target(id).ID != "" {
+			t.Fatal("기존 설치의 자원 자동 생성", id)
+		}
+	}
 }
 
 func TestApprovalReview(t *testing.T) {
