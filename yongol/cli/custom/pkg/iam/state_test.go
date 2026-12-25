@@ -17,19 +17,24 @@ func TestLocalRegistryView(t *testing.T) {
 		return x
 	}
 	x := initial(true, admin)
+	if x.direct(admin, "route/trman", "local/ReadStatus") {
+		t.Fatal("bootstrap created local/ReadStatus")
+	}
+	// 과거 DB에 남은 정책은 로컬 웹 세션의 조회 근거가 되지 않는다.
+	x.Policies = append(x.Policies, policy{Role: "admin", Resource: "route/trman", Action: "local/ReadStatus", Enabled: true})
 	for _, tc := range []struct {
 		actor, session, action string
 		permitted              bool
 	}{
 		{localAdmin, "local/browser", "RegistryPage", true},
-		{localAdmin, "local/browser", "ReadStatus", true},
+		{localAdmin, "local/browser", "ReadStatus", false},
 		{localAdmin, "remote", "Catalog", true},
 		{localAdmin, "remote", "RegistryPage", false},
 		{localAdmin, "remote", "ReadStatus", false},
 		{localAdmin, "local/", "RegistryPage", false},
 		{localAdmin, "local/browser", "Change", false},
 		{localAdmin, "local/browser", "CommandSet", false},
-		{other.ID, "local/browser", "ReadStatus", false},
+		{other.ID, "local/browser", "RegistryPage", false},
 	} {
 		ok := true
 		r := request{Actor: tc.actor, Session: tc.session, Resource: "route/trman", Action: tc.action, ConditionsOK: &ok}
@@ -60,6 +65,14 @@ func TestLocalRegistryView(t *testing.T) {
 	}
 	if x.direct(admin, r.Resource, r.Action) {
 		t.Fatal("local permission is delegable")
+	}
+	// 명시적으로 부여한 일반 ReadStatus 권한은 그대로 유효하다.
+	x.Policies = append(x.Policies, policy{Role: "admin", Resource: "route/trman", Action: "ReadStatus", Enabled: true})
+	ok := true
+	r = request{Actor: localAdmin, Session: "remote", Resource: "route/trman", Action: "ReadStatus", ConditionsOK: &ok}
+	got, _ := r.observations(x, time.Now())
+	if result, _, err := decide(got); err != nil || result != "allow" {
+		t.Fatalf("explicit ReadStatus: %s (%v)", result, err)
 	}
 }
 

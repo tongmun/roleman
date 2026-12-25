@@ -57,7 +57,7 @@ func TestLocalRegistryBootstrapDB(t *testing.T) {
 	}
 	start()
 	check("local/test", "RegistryPage", true)
-	check("local/test", "ReadStatus", true)
+	check("local/test", "ReadStatus", false)
 	check("local/test", "Change", false)
 	check("remote", "RegistryPage", false)
 	check("remote", "ReadStatus", false)
@@ -72,7 +72,7 @@ func TestLocalRegistryBootstrapDB(t *testing.T) {
 	linkCheck(t, err)
 	start()
 	check("local/test", "RegistryPage", false)
-	check("local/test", "ReadStatus", true)
+	check("local/test", "ReadStatus", false)
 }
 
 func TestApprovalReview(t *testing.T) {

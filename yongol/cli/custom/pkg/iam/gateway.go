@@ -13,9 +13,10 @@ func gatewayRoute(id string) bool { return routeID.MatchString(id) }
 const localAdmin = "local@localhost.invalid"
 
 // 외부 모드도 같은 관리자 ID를 쓴다. 통문이 발급한 로컬 웹 세션에서만
-// 두 조회에 한해 별도 정책을 확인한다. 일반 정책과 위임의 범위는 그대로 둔다.
+// 현황판 조회에 한해 별도 정책을 확인한다. 과거 DB의 local/ReadStatus는 인정하지 않는다.
+// 일반 정책과 위임의 범위는 그대로 둔다.
 func (r request) localRegistryView(x state) bool {
-	if r.Resource != "route/trman" || (r.Action != "RegistryPage" && r.Action != "ReadStatus") ||
+	if r.Resource != "route/trman" || r.Action != "RegistryPage" ||
 		r.Actor != localAdmin || r.Grantor != "" || !strings.HasPrefix(r.Session, "local/") || r.Session == "local/" {
 		return false
 	}
@@ -31,8 +32,7 @@ func (x *state) bootstrapGateway(catalog bool) {
 		x.Policies = append(x.Policies, policy{Role: "admin", Resource: "route/trman", Action: "Catalog", Enabled: true})
 		if len(x.Subjects) == 1 && x.admin(localAdmin) {
 			x.Policies = append(x.Policies,
-				policy{Role: "admin", Resource: "route/trman", Action: "local/RegistryPage", Enabled: true},
-				policy{Role: "admin", Resource: "route/trman", Action: "local/ReadStatus", Enabled: true})
+				policy{Role: "admin", Resource: "route/trman", Action: "local/RegistryPage", Enabled: true})
 		}
 	}
 	for _, route := range []struct {
