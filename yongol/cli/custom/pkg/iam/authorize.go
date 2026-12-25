@@ -54,9 +54,10 @@ func (r request) within(d delegation) bool {
 func (r request) observations(x state, at time.Time) (facts, string) {
 	a, t := x.person(r.Actor), x.target(r.Resource)
 	defined := slices.ContainsFunc(x.Policies, func(q policy) bool { return q.Resource == r.Resource && q.Action == r.Action })
+	localView := r.localRegistryView(x)
 	f := facts{
-		Known:  a.ID != "" && t.ID != "" && defined && r.ConditionsOK != nil,
-		Active: a.Active, ResourceActive: t.Active, Direct: x.direct(a, r.Resource, r.Action),
+		Known:  a.ID != "" && t.ID != "" && (defined || localView) && r.ConditionsOK != nil,
+		Active: a.Active, ResourceActive: t.Active, Direct: x.direct(a, r.Resource, r.Action) || localView,
 		ConditionsOK: r.ConditionsOK != nil && *r.ConditionsOK,
 	}
 	var grantor string

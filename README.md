@@ -35,7 +35,7 @@ go build -o roleman ./cmd/roleman
 |---|---|
 | DATABASE_URL | RoleMan 전용 PostgreSQL. 계정은 자기 스키마에만 표 생성과 읽기·쓰기가 가능해야 한다 |
 | ROLEMAN_ADMIN_EMAILS | 빈 DB에서만 사용할 통문 관리자 이메일. 소문자로 입력하고 쉼표로 구분한다 |
-| ROLEMAN_BOOTSTRAP_TRMAN | 빈 데이터베이스에서만 true로 명시하면 최초 관리자에게 TRMan Catalog 조회를 추가한다. 기본은 false다 |
+| ROLEMAN_BOOTSTRAP_TRMAN | 빈 데이터베이스에서 true로 명시하면 최초 관리자에게 TRMan Catalog 조회를 추가한다. 로컬 전용 최초 관리자는 현황판과 상태도 조회할 수 있다. 기본은 false다 |
 | ROLEMAN_TLS_CERT_FILE, ROLEMAN_TLS_KEY_FILE | 8443 서버용 인증서와 개인 키의 파일 경로 |
 | ROLEMAN_CLIENT_CA_FILE | 내부 서비스를 식별할 전용 클라이언트 CA 파일 |
 
@@ -90,6 +90,7 @@ go build -o roleman ./cmd/roleman
 
 - HTTPS 행위는 `yongl gen`이 만든 `authz.json`의 작업 ID로 구분한다. 경로·메서드와 일치하는 행위만 통문이 질의한다.
 - 첫 설치에서만 관리자 역할에 `route/front`의 RootPage·FrontPage·FrontSlashPage·Home, `route/roleman`의 ManagePage·ReadState·SaveState를 부여한다. 설치자가 명시적으로 승인할 때만 route/trman의 Catalog 조회도 부여한다. Change와 저장소 반출은 별도 승인이 필요하다. 재시작은 회수된 권한을 복구하지 않는다.
+- 단일 로컬 계정 `local@localhost.invalid`로 새로 설치한 경우에만 `route/trman`의 `local/RegistryPage`와 `local/ReadStatus` 정책을 함께 만든다. 통문이 발급한 로컬 웹 세션에서 해당 관리자의 Catalog 권한과 각 정책이 모두 활성화되어야 한다. 고급 모드로 바꾸거나 프론티어에게 위임해도 이 두 조회 권한은 전달되지 않는다.
 - 외부 책상토문은 `tomun/<인스턴스>` 주체로 `route/tongmun`의 `connect`를, 프론티어는 `frontier/<인스턴스>`로 `connectFrontier`를 요청한다. 세션은 통문이 확인한 승인 세대를 넣는다. 프론티어는 `grantor`에 서버가 인증한 실제 위임자 이메일을 추가해야 한다. 위임자·세션·자원·행위가 같은 위임 한 건에 묶여야 한다.
 - 최초 관리자 권한까지 모두 회수한 경우 환경 변수만 바꿔 복원할 수 없다. 운영 전 별도 복구 절차가 필요하다.
 

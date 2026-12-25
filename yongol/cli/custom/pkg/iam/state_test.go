@@ -5,6 +5,64 @@ import (
 	"time"
 )
 
+func TestLocalRegistryView(t *testing.T) {
+	admin := subject{ID: localAdmin, Kind: "human", Active: true, Roles: []string{"admin"}}
+	other := subject{ID: "other@example.org", Kind: "human", Active: true, Roles: []string{"admin"}}
+	initial := func(bootstrap bool, users ...subject) state {
+		x := state{Version: 1, Roles: []role{{ID: "admin"}}, Subjects: users}
+		x.bootstrapGateway(bootstrap)
+		if !x.valid() {
+			t.Fatal("invalid initial state")
+		}
+		return x
+	}
+	x := initial(true, admin)
+	for _, tc := range []struct {
+		actor, session, action string
+		permitted              bool
+	}{
+		{localAdmin, "local/browser", "RegistryPage", true},
+		{localAdmin, "local/browser", "ReadStatus", true},
+		{localAdmin, "remote", "Catalog", true},
+		{localAdmin, "remote", "RegistryPage", false},
+		{localAdmin, "remote", "ReadStatus", false},
+		{localAdmin, "local/", "RegistryPage", false},
+		{localAdmin, "local/browser", "Change", false},
+		{localAdmin, "local/browser", "CommandSet", false},
+		{other.ID, "local/browser", "ReadStatus", false},
+	} {
+		ok := true
+		r := request{Actor: tc.actor, Session: tc.session, Resource: "route/trman", Action: tc.action, ConditionsOK: &ok}
+		x.Subjects = []subject{admin, other}
+		got, _ := r.observations(x, time.Now())
+		result, _, err := decide(got)
+		if err != nil || (result == "allow") != tc.permitted {
+			t.Errorf("%v: %s (%v)", tc, result, err)
+		}
+	}
+	r := request{Actor: localAdmin, Session: "local/browser", Resource: "route/trman", Action: "RegistryPage"}
+	for _, before := range []state{initial(false, admin), initial(true, other), initial(true, admin, other)} {
+		before.Subjects = []subject{admin}
+		if r.localRegistryView(before) {
+			t.Fatal("non-local bootstrap gained local access")
+		}
+	}
+	for _, action := range []string{"Catalog", "local/RegistryPage"} {
+		before := initial(true, admin)
+		for i, p := range before.Policies {
+			if p.Action == action {
+				before.Policies[i].Enabled = false
+			}
+		}
+		if r.localRegistryView(before) {
+			t.Fatal("revoked", action)
+		}
+	}
+	if x.direct(admin, r.Resource, r.Action) {
+		t.Fatal("local permission is delegable")
+	}
+}
+
 func TestDelegationFactsStayTogether(t *testing.T) {
 	now := time.Date(2026, 12, 25, 0, 0, 0, 0, time.UTC)
 	const h = "user@example.test"

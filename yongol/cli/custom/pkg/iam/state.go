@@ -288,10 +288,10 @@ func (s *server) initDB(ctx context.Context, admins []string) error {
 		if bootstrap != "" && bootstrap != "true" && bootstrap != "false" {
 			return invalid
 		}
-		initial.bootstrapGateway(bootstrap == "true")
 		for _, id := range admins {
 			initial.Subjects = append(initial.Subjects, subject{ID: strings.TrimSpace(id), Kind: "human", Active: true, Roles: []string{"admin"}})
 		}
+		initial.bootstrapGateway(bootstrap == "true")
 		if !initial.valid() {
 			return invalid
 		}

@@ -19,6 +19,62 @@ import (
 	"github.com/tongmun/tongmun/go/pkg/tongmun"
 )
 
+func TestLocalRegistryBootstrapDB(t *testing.T) {
+	dsn := os.Getenv("ROLEMAN_TEST_DB_URL")
+	if dsn == "" {
+		t.Skip("ROLEMAN_TEST_DB_URL 필요")
+	}
+	t.Setenv("ROLEMAN_BOOTSTRAP_TRMAN", "true")
+	cfg, err := pgx.ParseConfig(dsn)
+	if err != nil {
+		t.Fatal("시험 DB 주소 오류")
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+	defer cancel()
+	schema := fmt.Sprintf("registry_%d", time.Now().UnixNano())
+	cfg.RuntimeParams["search_path"] = schema
+	db := stdlib.OpenDB(*cfg)
+	defer db.Close()
+	_, err = db.ExecContext(ctx, "CREATE SCHEMA "+schema)
+	linkCheck(t, err)
+	defer db.ExecContext(ctx, "DROP SCHEMA "+schema+" CASCADE")
+	s := &server{db: db}
+	start := func() { linkCheck(t, s.initDB(ctx, []string{localAdmin})) }
+	check := func(session, action string, want bool) {
+		t.Helper()
+		ok := true
+		body, err := json.Marshal(request{RequestID: "test", Actor: localAdmin, Session: session, Resource: "route/trman", Action: action, ConditionsOK: &ok})
+		linkCheck(t, err)
+		r := httptest.NewRequest("POST", "/v1/authorize", bytes.NewReader(body))
+		r.Header.Set("Content-Type", "application/json")
+		r.TLS = &tls.ConnectionState{VerifiedChains: [][]*x509.Certificate{{{Subject: pkix.Name{CommonName: "tongmun"}, DNSNames: []string{"tongmun"}}}}}
+		w := httptest.NewRecorder()
+		s.authorize(w, r)
+		var result struct{ Decision string }
+		if w.Code != 200 || json.Unmarshal(w.Body.Bytes(), &result) != nil || result.Decision == "" || (result.Decision == "allow") != want {
+			t.Fatalf("%q %q: %v %s", session, action, w.Code, result.Decision)
+		}
+	}
+	start()
+	check("local/test", "RegistryPage", true)
+	check("local/test", "ReadStatus", true)
+	check("local/test", "Change", false)
+	check("remote", "RegistryPage", false)
+	check("remote", "ReadStatus", false)
+	x, err := s.load(ctx)
+	linkCheck(t, err)
+	for i, p := range x.Policies {
+		if p.Action == "local/RegistryPage" {
+			x.Policies[i].Enabled = false
+		}
+	}
+	_, err = s.update(ctx, localAdmin, x)
+	linkCheck(t, err)
+	start()
+	check("local/test", "RegistryPage", false)
+	check("local/test", "ReadStatus", true)
+}
+
 func TestApprovalReview(t *testing.T) {
 	t.Setenv("ROLEMAN_BOOTSTRAP_TRMAN", "true")
 	dsn := os.Getenv("ROLEMAN_TEST_DB_URL")

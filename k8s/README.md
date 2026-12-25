@@ -79,3 +79,5 @@ kubectl -n roleman rollout status deployment/roleman
 MsgMan 원장에 roleman 구독 범위 audit.incident와 auditman 발행 범위를 등록한다. roleman-msg Secret에 서비스 인증서와 분리한 WSS 클라이언트 tls.crt, tls.key, ca.crt를 두고 roleman-access의 msgman-url을 wss://msgman.msgman.svc:8443/ws 로 설정한 뒤 재기동한다. 주소를 두지 않으면 구독은 꺼진다. 주소를 설정했는데 인증서가 없거나 신뢰 검증에 실패하면 재시도 로그를 확인한다. HTTP 준비 상태만으로 구독 정상 여부를 단정할 수 없다.
 
 최초 설치에서 TRMan 카탈로그 조회까지 승인하려면 roleman-access ConfigMap의 bootstrap-trman에 문자열 `"true"`를 넣는다. 비워두면 부여하지 않는다. 기존 정책판이 있는 경우 설정을 변경해도 이미 회수한 권한이 복원되지 않는다.
+
+이 설정을 켜고 최초 관리자를 `local@localhost.invalid` 한 명으로 지정하면 통문의 로컬 웹 세션에 한해 TRMan 설치 현황판과 상태 조회도 허용한다. `route/trman`의 `Catalog`와 해당 조회 정책(`local/RegistryPage`, `local/ReadStatus`)이 함께 필요하다. 고급 모드나 위임 세션에는 적용되지 않으며 설치·변경 권한은 주지 않는다.
