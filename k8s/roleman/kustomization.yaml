@@ -1,0 +1,14 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: roleman
+resources:
+  - namespace.yaml
+  - service.yaml
+  - networkpolicy.yaml
+  - deployment.yaml
+# 올리기 전에 newTag 줄을 "digest: sha256:…"로 바꾼다. 다이제스트는 docker push의 마지막 줄에 나온다.
+# 다른 저장소를 쓰면 newName도 바꾼다.
+images:
+  - name: roleman
+    newName: localhost:30500/roleman
+    newTag: 0.1.0

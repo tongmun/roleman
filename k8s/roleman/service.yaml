@@ -1,0 +1,32 @@
+# 둘 다 클러스터 안에서만 쓴다. NodePort, LoadBalancer, Ingress로 내보내지 않는다.
+# 관리 화면: http://roleman-web.roleman.svc:8080 (통문 전용)
+apiVersion: v1
+kind: Service
+metadata:
+  name: roleman-web
+  labels:
+    app.kubernetes.io/name: roleman
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: roleman
+  ports:
+    - name: web
+      port: 8080
+      targetPort: web
+---
+# 인가 판정: https://roleman.roleman.svc:8443 (통문·TRMan·PushMan·LogMan, 상호 TLS)
+apiVersion: v1
+kind: Service
+metadata:
+  name: roleman
+  labels:
+    app.kubernetes.io/name: roleman
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: roleman
+  ports:
+    - name: authz
+      port: 8443
+      targetPort: authz

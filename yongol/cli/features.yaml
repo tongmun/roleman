@@ -1,0 +1,25 @@
+features:
+  - id: core
+    name: 인가 서버
+    desc: 등록된 서비스의 요청을 판단하고 이력을 남긴다.
+    ops:
+      - op: Serve
+        path: "roleman serve"
+        desc: 통문 관리 화면과 내부 인가 서버를 시작한다.
+        public: true
+  - id: web
+    name: 인가 관리
+    desc: 통문이 확인한 관리자가 권한과 위임을 관리한다.
+    ops:
+      - op: ManagePage
+        path: GET /roleman/
+        desc: 권한 관리 화면을 표시한다.
+        public: true
+      - op: ReadState
+        path: GET /api/roleman/state
+        desc: 현재 정책과 최근 판정 결과를 조회한다.
+        public: true
+      - op: SaveState
+        path: PUT /api/roleman/state
+        desc: 변경 가능한 정책과 위임을 최신 버전 기준으로 저장한다.
+        public: true

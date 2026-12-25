@@ -1,0 +1,24 @@
+apiVersion: yongol/v1
+kind: Project
+metadata:
+  logo: logo.png
+  name: "roleman"
+  version: "0.1.0"
+  description: 주체가 지금 이 자원에 이 행위를 수행할 수 있는지 판단한다.
+roles: []
+backend:
+  module: "roleman"
+  controller: [opencli, openapi]
+  auth:
+    type: tongmun
+  http:
+    port: 8080
+    body_limit: 512KiB
+    header_limit: 64KiB
+  observability:
+    metrics: {enabled: false}
+  tangdown: ko
+frontend:
+  enabled: true
+  lang: typescript
+  framework: react

@@ -1,0 +1,124 @@
+# Secret과 ConfigMap은 이 매니페스트에 없다. 키와 조건은 k8s/README.md에 있다.
+#   Secret roleman-db        : pgpass
+#   Secret roleman-tls       : tls.crt, tls.key, ca.crt
+#   ConfigMap roleman-access : admin-emails. 최초 설치에만 필요하다
+# 상태는 모두 PostgreSQL에 두므로 저장소 요청(PVC)이 없다.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: roleman
+  labels:
+    app.kubernetes.io/name: roleman
+spec:
+  replicas: 1
+  # 옛 판과 새 판이 함께 판정하지 않게 한다. 바꾸는 동안에는 판정을 받을 수 없다.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: roleman
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: roleman
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: roleman
+          image: roleman
+          imagePullPolicy: IfNotPresent
+          args: ["serve"]
+          env:
+            # 비밀번호를 적지 않는다. PGPASSFILE에서 읽는다.
+            - name: DATABASE_URL
+              value: postgres://roleman@postgres.postgres.svc:5432/roleman
+            - name: PGPASSFILE
+              value: /run/roleman/db/pgpass
+            # 최초 설치에만 쓴다. 기본은 비어 있다. 빈 데이터베이스에서는 값이 없으면 초기화가 실패한다.
+            - name: ROLEMAN_BOOTSTRAP_TRMAN
+              valueFrom:
+                configMapKeyRef: {name: roleman-access, key: bootstrap-trman, optional: true}
+            - name: ROLEMAN_ADMIN_EMAILS
+              valueFrom:
+                configMapKeyRef: {name: roleman-access, key: admin-emails, optional: true}
+            - name: ROLEMAN_TLS_CERT_FILE
+              value: /run/roleman/tls/tls.crt
+            - name: ROLEMAN_TLS_KEY_FILE
+              value: /run/roleman/tls/tls.key
+            - name: ROLEMAN_CLIENT_CA_FILE
+              value: /run/roleman/tls/ca.crt
+            - name: TONGMUN_CLIENT_URL
+              valueFrom:
+                configMapKeyRef: {name: roleman-access, key: msgman-url, optional: true}
+            - {name: TONGMUN_CLIENT_INSTANCE, value: roleman}
+            - {name: TONGMUN_CLIENT_CERT_FILE, value: /run/roleman/msg/tls.crt}
+            - {name: TONGMUN_CLIENT_KEY_FILE, value: /run/roleman/msg/tls.key}
+            - {name: TONGMUN_CLIENT_CA_FILE, value: /run/roleman/msg/ca.crt}
+          ports:
+            - name: web
+              containerPort: 8080
+            - name: authz
+              containerPort: 8443
+          # 명세에 상태 확인용 접점이 없다. 그래서 포트가 열렸는지만 본다.
+          startupProbe:
+            tcpSocket:
+              port: web
+            periodSeconds: 2
+            failureThreshold: 30
+          readinessProbe:
+            tcpSocket:
+              port: authz
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: web
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 20m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - {name: msg, mountPath: /run/roleman/msg, readOnly: true}
+            - name: db
+              mountPath: /run/roleman/db
+              readOnly: true
+            - name: tls
+              mountPath: /run/roleman/tls
+              readOnly: true
+      volumes:
+        - name: msg
+          secret: {secretName: roleman-msg, optional: true, defaultMode: 0440}
+        - name: db
+          secret:
+            secretName: roleman-db
+            defaultMode: 0440
+            items:
+              - key: pgpass
+                path: pgpass
+        - name: tls
+          secret:
+            secretName: roleman-tls
+            defaultMode: 0440
+            items:
+              - key: tls.crt
+                path: tls.crt
+              - key: tls.key
+                path: tls.key
+              - key: ca.crt
+                path: ca.crt

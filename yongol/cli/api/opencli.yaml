@@ -1,0 +1,11 @@
+opencliVersion: 1.0.0-alpha.16
+info: {title: "roleman", version: "0.1.0", binary: "roleman", summary: "사람과 프론티어와 토문의 인가 여부를 판정한다."}
+commands:
+  "roleman serve":
+    kind: action
+    summary: 내부 인가 판정과 통문 전용 관리 화면을 제공한다.
+    description: |
+      DATABASE_URL로 PostgreSQL에 연결한다. 최초 설치에만 ROLEMAN_ADMIN_EMAILS의 관리자를 등록한다.
+      통문 전용 HTTP 8080은 사용자 관리용이다. 서비스 판정은 별도 8443 포트에서 mTLS로만 받는다.
+      ROLEMAN_TLS_CERT_FILE, ROLEMAN_TLS_KEY_FILE, ROLEMAN_CLIENT_CA_FILE을 지정한다.
+    x-tangdown: Serve

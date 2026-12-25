@@ -1,0 +1,157 @@
+openapi: 3.1.0
+info:
+  title: RoleMan
+  version: "0.1.0"
+  description: 통문 전용 역할 관리 화면과 API. 모든 경로에서 통문 신원을 검증한다.
+tags:
+  - name: web
+paths:
+  /roleman/:
+    get:
+      operationId: ManagePage
+      tags: [web]
+      summary: 역할 관리 화면.
+      security: []
+      parameters:
+        - {name: X-Tongmun-Email, in: header, required: true, schema: {type: string}}
+      responses:
+        "200":
+          description: 성공
+          content:
+            text/html:
+              schema: {type: string}
+        "400": {$ref: '#/components/responses/Error'}
+        "401": {$ref: '#/components/responses/Error'}
+        "403": {$ref: '#/components/responses/Error'}
+        "503": {$ref: '#/components/responses/Error'}
+  /api/roleman/state:
+    get:
+      operationId: ReadState
+      tags: [web]
+      summary: 현재 상태 스냅샷.
+      security: []
+      parameters:
+        - {name: X-Tongmun-Email, in: header, required: true, schema: {type: string}}
+      responses:
+        "200":
+          description: 성공
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/State'}
+        "400": {$ref: '#/components/responses/Error'}
+        "401": {$ref: '#/components/responses/Error'}
+        "403": {$ref: '#/components/responses/Error'}
+        "503": {$ref: '#/components/responses/Error'}
+    put:
+      operationId: SaveState
+      tags: [web]
+      summary: 상태를 저장하고 저장된 상태 스냅샷을 돌려준다.
+      security: []
+      parameters:
+        - {name: X-Tongmun-Email, in: header, required: true, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/StateInput'}
+      responses:
+        "200":
+          description: 성공
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/State'}
+        "400": {$ref: '#/components/responses/Error'}
+        "401": {$ref: '#/components/responses/Error'}
+        "403": {$ref: '#/components/responses/Error'}
+        "409": {$ref: '#/components/responses/Error'}
+        "503": {$ref: '#/components/responses/Error'}
+components:
+  schemas:
+    StateInput:
+      type: object
+      description: 저장 요청. 읽기 전용인 history는 넣지 않는다.
+      required: [version, subjects, roles, resources, policies, delegations]
+      properties:
+        version: {type: integer, format: int64, minimum: 0, maximum: 9007199254740991}
+        subjects: {type: array, items: {$ref: '#/components/schemas/Subject'}}
+        roles: {type: array, items: {$ref: '#/components/schemas/Role'}}
+        resources: {type: array, items: {$ref: '#/components/schemas/Resource'}}
+        policies: {type: array, items: {$ref: '#/components/schemas/Policy'}}
+        delegations: {type: array, items: {$ref: '#/components/schemas/Delegation'}}
+    State:
+      type: object
+      description: 상태 스냅샷. history는 읽기 전용이다.
+      required: [version, subjects, roles, resources, policies, delegations, history]
+      properties:
+        version: {type: integer, format: int64, minimum: 0, maximum: 9007199254740991}
+        subjects: {type: array, items: {$ref: '#/components/schemas/Subject'}}
+        roles: {type: array, items: {$ref: '#/components/schemas/Role'}}
+        resources: {type: array, items: {$ref: '#/components/schemas/Resource'}}
+        policies: {type: array, items: {$ref: '#/components/schemas/Policy'}}
+        delegations: {type: array, items: {$ref: '#/components/schemas/Delegation'}}
+        history: {type: array, items: {$ref: '#/components/schemas/History'}}
+    Subject:
+      type: object
+      required: [id, kind, active, roles]
+      properties:
+        id: {type: string}
+        kind: {type: string, enum: [human, frontier, tomun]}
+        active: {type: boolean}
+        roles: {type: array, items: {type: string}}
+    Role:
+      type: object
+      required: [id]
+      properties:
+        id: {type: string}
+    Resource:
+      type: object
+      required: [id, service, active]
+      properties:
+        id: {type: string}
+        service: {type: string}
+        active: {type: boolean}
+    Policy:
+      type: object
+      required: [role, resource, action, enabled]
+      properties:
+        role: {type: string}
+        resource: {type: string}
+        action: {type: string}
+        enabled: {type: boolean}
+    Delegation:
+      type: object
+      required: [id, grantor, grantee, resource, action, session, expires_at, paths, active]
+      properties:
+        id: {type: string}
+        grantor: {type: string}
+        grantee: {type: string}
+        resource: {type: string}
+        action: {type: string}
+        session: {type: string}
+        expires_at: {type: string, format: date-time, description: RFC3339 시각.}
+        paths: {type: array, items: {type: string}}
+        active: {type: boolean}
+    History:
+      type: object
+      required: [at, request_id, actor, resource, action, version, decision, trace]
+      properties:
+        at: {type: string}
+        request_id: {type: string}
+        actor: {type: string}
+        resource: {type: string}
+        action: {type: string}
+        version: {type: integer, format: int64, minimum: 0, maximum: 9007199254740991}
+        decision: {type: string}
+        trace: {type: array, items: {type: string}}
+    Error:
+      type: object
+      required: [code, error]
+      properties:
+        code: {type: string}
+        error: {type: string}
+  responses:
+    Error:
+      description: 요청을 처리하지 못함
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}

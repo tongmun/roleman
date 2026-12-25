@@ -1,0 +1,3 @@
+# 미리 빌드한 실행 파일만 빌드 문맥에 넣는다.
+*
+!artifacts/backend/roleman
