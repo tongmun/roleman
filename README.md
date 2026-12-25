@@ -1,5 +1,7 @@
 # RoleMan · 롤맨
 
+![버전 v0.1.0](https://img.shields.io/badge/version-v0.1.0-444444) [![통문 설치판 v0.0.1](https://img.shields.io/badge/tongctl-v0.0.1-222222)](https://github.com/tongmun/tongctl/releases/tag/v0.0.1)
+
 **이 주체가 지금 이 자원에 이 행위를 수행할 수 있는가?**
 
 RoleMan은 사람·프론티어·토문의 권한과 위임을 관리하는 용골 기반 쿠버토문이다. 인증은 통문이 담당한다. [인가 사안](yongol/cli/services/decision/Authorize.md)은 주체의 역할, 자원의 상태, 위임자와 요청자의 관계를 하나의 Tangdown 그래프에서 평가한다. 각 서비스가 판정과 자체 업무 검사를 거쳐 실행한다.
