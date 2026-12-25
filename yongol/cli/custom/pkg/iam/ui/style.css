@@ -1,70 +1,43 @@
+/* 통문 공통 ui.css 뒤에 붙인다. 색 변수와 .shell .brand .top .button은 공통 파일이 정한다. */
 :root {
-  --ink: #142e3c;
-  --cold: #526874;
-  --line: #d7e1e6;
-  --dark: #134852;
-  --accent: #006e64;
-  --mint: #e3f5ee;
-  --fog: #f1f5f7;
-  color: var(--ink);
-  background: var(--fog);
-  font:
-    15px/1.55 'Pretendard',
-    'Apple SD Gothic Neo',
-    'Malgun Gothic',
-    sans-serif;
   font-variant-numeric: tabular-nums;
-  word-break: keep-all;
-  overflow-wrap: anywhere;
 }
-* {
-  box-sizing: border-box;
-}
-body,
-h1,
-h2,
-h3,
-p,
 dl,
 dd,
 fieldset {
   margin: 0;
 }
 button,
-a,
 input,
 select,
 textarea {
   font: inherit;
   color: inherit;
 }
-button,
-a {
+button {
   display: inline-flex;
   gap: 8px;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  border: 1px solid var(--line);
-  background: white;
-  border-radius: 9px;
-  min-height: 42px;
-  padding: 8px 14px;
-  text-decoration: none;
-  font-weight: 650;
+  border: 1px solid var(--ink);
+  background: #fff;
+  border-radius: 5px;
+  min-height: 48px;
+  padding: 8px 20px;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
 }
-button:hover,
-a:hover {
-  background: var(--fog);
-  border-color: #a2b8bf;
+button:hover {
+  background: var(--hover);
+  color: #fff;
 }
 button:disabled {
-  opacity: 0.58;
+  background: #fff;
+  color: var(--body);
+  border-color: var(--line);
   cursor: default;
-}
-:focus-visible {
-  outline: 3px solid #2d80ba;
-  outline-offset: 2px;
 }
 section[tabindex='-1']:focus {
   outline: none;
@@ -73,9 +46,10 @@ input,
 select,
 textarea {
   min-width: 0;
-  background: white;
-  border: 1px solid #b7c8cf;
-  border-radius: 8px;
+  min-height: 48px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 5px;
   padding: 9px 11px;
   width: 100%;
   font-weight: 400;
@@ -83,23 +57,17 @@ textarea {
 input[readonly],
 select:disabled,
 textarea[readonly] {
-  background: var(--fog);
-  color: var(--cold);
+  background: #f7f7f7;
+  color: var(--body);
 }
 input[type='checkbox'] {
-  width: 18px;
-  height: 18px;
-  accent-color: var(--accent);
+  width: 20px;
+  height: 20px;
+  min-height: 0;
+  accent-color: var(--ink);
   margin: 0;
   flex: none;
 }
-.shell {
-  max-width: 1180px;
-  margin: auto;
-  padding: 0 34px 44px;
-}
-header,
-.identity,
 nav,
 .intro,
 .tools,
@@ -107,52 +75,31 @@ nav,
   display: flex;
   align-items: center;
 }
-header {
-  gap: 10px;
-  padding: 22px 0;
-}
-.identity {
-  gap: 11px;
-  margin-right: auto;
-  font:
-    750 23px/1.2 'Avenir Next',
-    'Segoe UI',
-    sans-serif;
-  letter-spacing: -0.7px;
-}
-.identity svg {
-  color: var(--accent);
-}
 .version,
 .tools span,
 .limit {
-  color: var(--cold);
-  font-size: 13px;
+  color: var(--body);
+  font-size: 14px;
   white-space: nowrap;
 }
-.version {
-  padding-right: 8px;
-}
 nav {
-  background: var(--dark);
-  padding: 6px;
-  border-radius: 14px;
-  gap: 4px;
+  margin-top: 20px;
+  border-bottom: 1px solid var(--line);
 }
 nav button {
   flex: 1;
-  min-height: 46px;
-  color: #dcf1f1;
+  padding: 8px;
   border: 0;
-  background: none;
-  white-space: nowrap;
+  border-radius: 0;
+  color: var(--body);
 }
 nav button:hover {
-  background: #255e69;
+  background: #f7f7f7;
+  color: var(--ink);
 }
 nav button[aria-current] {
-  background: white;
-  color: var(--dark);
+  color: var(--ink);
+  box-shadow: inset 0 -2px var(--ink);
 }
 .intro,
 .tools {
@@ -162,30 +109,25 @@ nav button[aria-current] {
 .intro {
   margin: 32px 0 22px;
 }
-h1 {
-  font-size: 30px;
-  letter-spacing: -1px;
-}
 h2 {
   font-size: 19px;
   letter-spacing: -0.4px;
 }
-h3 {
+.intro h2 {
+  font-size: 22px;
+}
+.details h3 {
   font-size: 16px;
   margin: 15px 0 4px;
 }
 p,
 .summary small {
-  color: var(--cold);
+  color: var(--body);
 }
 .primary {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: white;
+  background: var(--ink);
+  color: #fff;
   flex: none;
-}
-.primary:hover {
-  background: var(--dark);
 }
 .split {
   display: grid;
@@ -195,21 +137,19 @@ p,
 }
 .records,
 .details {
-  border-radius: 16px;
-  border: 1px solid var(--line);
-  background: white;
+  border-top: 2px solid var(--ink);
   min-width: 0;
 }
 .tools {
-  padding: 18px 20px 15px;
+  padding: 16px 0;
 }
 .limit {
-  margin: 0 20px 10px;
+  margin: 0 0 10px;
 }
 .rows {
   max-height: 65vh;
   overflow: auto;
-  border-radius: 0 0 15px 15px;
+  border-bottom: 1px solid var(--line);
 }
 .rows button {
   border: 0;
@@ -217,16 +157,21 @@ p,
   text-align: left;
   justify-content: flex-start;
   width: 100%;
-  padding: 16px 20px;
+  padding: 16px 12px;
   border-radius: 0;
   gap: 12px;
+  white-space: normal;
+}
+.rows button:hover {
+  background: #f7f7f7;
+  color: var(--ink);
 }
 .rows button:focus-visible {
   outline-offset: -4px;
 }
 .rows button[aria-pressed='true'] {
-  background: var(--mint);
-  box-shadow: inset 4px 0 var(--accent);
+  background: #f7f7f7;
+  box-shadow: inset 3px 0 var(--ink);
 }
 .summary {
   flex: 1;
@@ -243,48 +188,55 @@ p,
 }
 .arrow {
   font-size: 21px;
-  color: var(--cold);
+  color: var(--body);
 }
 .badge {
-  border-radius: 7px;
-  background: #eef2f4;
-  color: #455a65;
-  font-size: 12px;
-  font-weight: 700;
-  padding: 4px 9px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: #fff;
+  color: var(--body);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 3px 9px;
   white-space: nowrap;
 }
 .good,
-.notice {
-  color: #006152;
-  background: var(--mint);
-}
-.bad,
-.error {
-  color: #92324b;
-  background: #fdecf1;
+.warn {
+  color: var(--ink);
+  border-color: var(--ink);
 }
 .warn {
-  color: #77400a;
-  background: #fff1ce;
+  border-style: dashed;
+}
+.bad {
+  color: #fff;
+  background: var(--ink);
+  border-color: var(--ink);
 }
 .error,
 .notice {
   padding: 12px 15px;
-  border-radius: 9px;
+  border: 1px solid;
+  border-radius: 5px;
   margin-bottom: 14px;
 }
+.notice {
+  color: var(--ink);
+}
+.error,
+form .error {
+  color: var(--error);
+}
 details {
-  background: white;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 5px;
   margin: 0 0 16px;
-  padding: 14px 18px;
+  padding: 0 18px;
 }
 summary {
   cursor: pointer;
-  color: var(--accent);
-  font-weight: 650;
+  padding: 12px 0;
+  font-weight: 600;
 }
 details p {
   margin: 10px 0;
@@ -294,14 +246,14 @@ pre {
   overflow-wrap: anywhere;
   max-height: 48vh;
   overflow: auto;
-  background: var(--fog);
+  background: #f7f7f7;
   font:
     14px/1.7 ui-monospace,
     monospace;
   padding: 14px;
 }
 .details {
-  padding: 22px 24px;
+  padding: 16px 0;
 }
 .detailTitle {
   gap: 10px;
@@ -320,7 +272,7 @@ pre {
 .empty svg {
   width: 36px;
   height: 36px;
-  color: var(--accent);
+  color: var(--ink);
   margin-bottom: 8px;
 }
 .empty p {
@@ -334,15 +286,16 @@ dl {
 }
 dt,
 form p {
-  color: var(--cold);
+  color: var(--body);
   font-size: 14px;
 }
 dd {
   font-weight: 550;
 }
-ul {
+.details ul {
   margin: 6px 0 12px;
   padding-left: 22px;
+  list-style: disc;
 }
 li {
   padding: 4px 0;
@@ -357,7 +310,7 @@ li {
 .fields fieldset {
   min-width: 0;
   border: 1px solid var(--line);
-  border-radius: 9px;
+  border-radius: 5px;
 }
 label,
 legend {
@@ -374,7 +327,7 @@ label :is(input, select, textarea) {
 label.check {
   display: flex;
   align-items: center;
-  min-height: 38px;
+  min-height: 48px;
   cursor: pointer;
   gap: 10px;
 }
@@ -389,57 +342,26 @@ label.check {
   margin-left: 8px;
 }
 @media (max-width: 760px) {
-  .shell {
-    padding: 0 14px 25px;
-  }
-  header {
-    padding: 15px 0;
-    gap: 6px;
-    flex-wrap: wrap;
-  }
-  .identity {
-    font-size: 19px;
-    gap: 6px;
-  }
-  .identity svg {
-    height: 29px;
-    width: 29px;
-  }
-  header button,
-  header a {
-    font-size: 13px;
-    padding: 7px;
-  }
-  .version {
-    display: none;
-  }
   nav {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 3px;
-    padding: 4px;
   }
   nav button {
     padding: 6px 2px;
     font-size: 14px;
     gap: 4px;
-    min-height: 42px;
   }
   nav svg {
     width: 16px;
-  }
-  h1 {
-    font-size: 25px;
   }
   .intro {
     margin: 20px 0 14px;
   }
   .intro p {
-    font-size: 13px;
+    font-size: 14px;
   }
   .intro button {
-    padding: 7px 9px;
-    font-size: 14px;
+    padding: 8px 12px;
   }
   .split {
     display: block;
@@ -448,15 +370,8 @@ label.check {
   .browsing .details {
     display: none;
   }
-  .details {
-    padding: 16px;
-  }
   .rows {
     max-height: none;
-  }
-  .rows button,
-  .tools {
-    padding: 14px;
   }
   .tools input {
     font-size: 16px;

@@ -181,7 +181,7 @@ func Page(c tm.Context, b tm.Backing) error {
 	if e := b.Set(c, "content", html); e != nil {
 		return e
 	}
-	return b.Set(c, "policy", "default-src 'none'; script-src "+hash("script")+"; style-src "+hash("style")+"; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'")
+	return b.Set(c, "policy", "default-src 'none'; script-src "+hash("script")+"; style-src "+hash("style")+"; img-src data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'")
 }
 func ReadState(c tm.Context, b tm.Backing) error {
 	actor, e := tm.Arg[string](c, b, "email")

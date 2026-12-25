@@ -3,8 +3,17 @@ package iam
 import (
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 )
+
+func TestSharedManagementPage(t *testing.T) {
+	page := pageHTML()
+	if !strings.Contains(page, `href="/" aria-label="통문 홈"`) || !strings.Contains(page, `class="pine"`) ||
+		strings.Contains(page, "{{TONGMUN_") || strings.Contains(page, "/*TONGMUN_UI*/") {
+		t.Fatal("통문 공통 헤더와 CSS가 완성되지 않았습니다")
+	}
+}
 
 func TestSameWebOrigin(t *testing.T) {
 	const local = "http://localhost:18080"

@@ -597,23 +597,15 @@ export function Console() {
   const action = tab === 'delegations' && row ? '위임 회수' : row ? '변경 저장' : titles[tab] + ' 추가'
   return (
     <div className="shell">
-      <header>
-        <div className="identity">
-          <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden>
-            <rect fill="currentColor" width="36" height="36" rx="10" />
-            <g fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round">
-              <circle cx="13" cy="17" r="5" />
-              <path d="M18 17h10m-3 0v5m-4-5v3" />
-            </g>
-          </svg>
-          <strong>RoleMan</strong>
+      <div className="tm-heading">
+        <div>
+          <h1>역할과 권한 관리</h1>
+          <span className="version">{state && '정책 v' + state.version}</span>
         </div>
-        <span className="version">{state && '정책 v' + state.version}</span>
-        <button disabled={busy} onClick={() => void load()}>
+        <button className="button" disabled={busy} onClick={() => void load()}>
           새로고침
         </button>
-        <a href="/">통문 홈 ↗</a>
-      </header>
+      </div>
       <nav aria-label="권한 관리">
         {tabs.map((t) => (
           <button
@@ -629,7 +621,7 @@ export function Console() {
       </nav>
       <section className="intro">
         <div>
-          <h1>{titles[tab]}</h1>
+          <h2>{titles[tab]}</h2>
           <p>{descriptions[tab]}</p>
         </div>
         {tab !== 'history' && state && (

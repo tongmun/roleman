@@ -45,9 +45,10 @@ const licenses = ['react', 'react-dom', 'scheduler'].map((pkg) =>
 const script = outputFiles[0].text + '\n/*!\n' + [...new Set(licenses)].join('\n') + '\n*/'
 if (/<\/script/i.test(script) || /<\/style/i.test(css.code)) throw Error('invalid inline asset')
 const html =
-  '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>롤맨 · 역할과 권한 관리</title><style>' +
+  '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>롤맨 · 역할과 권한 관리</title>' +
+  '<link rel="icon" type="image/png" href="data:image/png;base64,{{TONGMUN_FAVICON}}"><style>/*TONGMUN_UI*/' +
   css.code +
-  '</style></head><body><div id="root"></div><script>' +
+  '</style></head><body><header class="shell top">{{TONGMUN_HOME}}<span class="tm-muted">RoleMan</span></header><div id="root"></div><script>' +
   script +
   '</script></body></html>\n'
 writeFileSync(htmlTarget, html)
